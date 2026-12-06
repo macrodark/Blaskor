@@ -14,11 +14,14 @@
 | KV | Cloudflare Workers KV: a key-value store, used for pages, settings, users, sessions and audit |
 | Labeled section | A block of a page (hero, gallery, contact…) whose fields carry human labels; the editor, the sections panel and the generator use the same names |
 | Module | An installable admin feature (Pages, Media, Users…) loaded by the kernel; 38 registered, 12 enabled |
+| Notarization | Apple's check of a Mac app for distribution outside the App Store; without it, Gatekeeper rejects the app until the user opens it manually |
 | PII | Personally identifiable information: email, IP address, name, message text |
 | Pepper | A server-side secret mixed into hashing, so stored hashes cannot be checked by guessing without it |
 | Publish gate | The server check a page must pass before going public: page-write role, revision match, and plan or QA approval |
 | R2 | Cloudflare object storage, used for media files when bound |
 | Revision (`rev`) | A counter on each page; a save must send the revision it edited, otherwise 409 |
+| Same origin | Same scheme, host and port. A page may call its own origin with its cookie; other origins are refused by the allowlist ([ADR-0009](decisions/0009-exact-origin-allowlist-for-state-changing-requests.md)) |
 | Spine | The protected part of the admin that agents may not modify |
 | Tenant | One site sharing the platform; identified by a validated site id |
+| Web view | A browser engine embedded in an app; the macOS client shows the admin in one (`WKWebView`) |
 | Zod | A TypeScript library that validates data at runtime against a schema and derives the static type from it |

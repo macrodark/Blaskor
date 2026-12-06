@@ -12,7 +12,7 @@ The deployable parts and the stores they use. One Cloudflare Pages project serve
 | Admin SPA | Browser, TypeScript | Kernel + modules; never holds secrets | API over HTTPS, same origin |
 | Public site renderer | Pages Functions (workerd) | Server-renders published pages per tenant | Key-value store |
 | API | Pages Functions (workerd) | Pages, media, settings, auth, shop, billing, assistant, control API | D1, KV, R2 (optional), mail worker |
-| Desktop client | macOS app | Loads the admin from the Blaskor origin; session in memory only | Same API, same origin rules ([ADR-0009](../decisions/0009-exact-origin-allowlist-for-state-changing-requests.md)) |
+| Desktop client | macOS app (in development) | Loads the admin from the Blaskor origin; session in memory only | Same API, same origin rules ([ADR-0009](../decisions/0009-exact-origin-allowlist-for-state-changing-requests.md)); details in [14](14-desktop-client.md) |
 | Relational stores (D1, SQLite) | Cloudflare | Shop, assistant, stats, game; tenant rows carry `site_id` | — |
 | KV | Cloudflare | Pages, settings, directory, sessions/revocations, registry, audit | — |
 

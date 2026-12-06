@@ -14,7 +14,7 @@ The source is private, so these are recorded results of runs on the private repo
 | Result | **944 tests · 942 pass · 0 fail · 2 skipped** |
 | Skipped | 1: deploy-package check, the package is not present on the test machine · 1: renderer byte-identity check marked `SKIP` |
 | Module independence | 38 modules × 5 failure modes = **190 cases, 190 pass, 0 fail** |
-| Desktop client (separate Swift project) | 46 tests, 46 pass, 0 fail |
+| Desktop client (separate Swift project, revision `ebaf0e0`, run 2026-12-06) | Node: 46 tests, 46 pass, 0 fail · Swift: 12 tests, 0 failures · [run summary](run-summary-desktop-ebaf0e0.md) |
 
 Source: the runner's own summary lines, reproduced in [run-summary-569a37c.md](run-summary-569a37c.md); the full log stays with the private repository.
 
@@ -43,6 +43,8 @@ Source: the runner's own summary lines, reproduced in [run-summary-569a37c.md](r
 | Kill switch and gateway | 13 + 10 tests | [AI boundary](../security/ai-boundary.md) |
 | Assistant (redaction, injection screen) | 10 tests | [AI boundary](../security/ai-boundary.md) |
 | Deploy package precheck | 20 tests | [deploy](../architecture/06-deploy-rollback.md) |
+| Desktop client: pure logic (URL, idle, settings, catalog, session) | 32 Node + 12 Swift tests | [desktop client](../architecture/14-desktop-client.md) |
+| Desktop client: source rules (no native API client, memory-only session, no dependencies) | 12 Node tests | [desktop client](../architecture/14-desktop-client.md) |
 
 "Tests" are runner-counted test cases; "checks" are assertion calls in a single-script test file (that file counts as one test for the runner).
 

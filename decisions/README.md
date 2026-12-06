@@ -15,3 +15,4 @@ Architecture decision records (ADRs). Format: Context, Decision, Consequences ([
 | [0009](0009-exact-origin-allowlist-for-state-changing-requests.md) | Exact origin allowlist for state-changing requests | Accepted |
 | [0010](0010-deploy-from-a-clean-package-with-a-recorded-rollback-point.md) | Deploy from a clean package with a recorded rollback point | Accepted |
 | [0011](0011-errors-and-logs-never-carry-user-data.md) | Errors and logs never carry user data | Accepted |
+| [0012](0012-desktop-client-loads-the-admin-in-a-web-view-with-no-native-api-client.md) | The desktop client loads the admin in a web view, with no native API client | Accepted |

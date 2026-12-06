@@ -132,7 +132,7 @@ Every API request passes the same ordered gate. Simplified to eight stages below
 
 ![Containers](architecture/diagrams/02-containers.svg)
 
-All 13 diagrams (C4 context, containers, components; sequences; states; data): [architecture/](architecture/README.md).
+All 14 diagrams (C4 context, containers, components; sequences; states; data; desktop client): [architecture/](architecture/README.md).
 
 ## Components
 | Component | What it does | Document |
@@ -148,7 +148,7 @@ All 13 diagrams (C4 context, containers, components; sequences; states; data): [
 | Hosted email | Mailboxes, aliases and mail-domain DNS; simulated by default; no copy of that data in KV, D1 or R2 | [10](architecture/10-target-flow-status.md) |
 | Billing | Embedded checkout (closed today); grants only from signature-verified webhooks matched against a server price table | [01](architecture/01-system-context.md) |
 | Audit | Append-only; identifiers stored as a keyed hash, never in the clear | [logging](security/logging-and-pii.md) |
-| Desktop client | macOS app that loads the admin from the same origin, under the same sign-in limits | [02](architecture/02-containers.md) |
+| Desktop client (in development) | macOS app that loads the admin from the same origin in a web view; no native API client; session in memory only | [14](architecture/14-desktop-client.md) |
 
 ## How it works
 - **Request lifecycle**: [diagram 4](architecture/04-request-pipeline.md), animated in [request-pipeline.svg](architecture/animated/request-pipeline.svg).
@@ -156,6 +156,7 @@ All 13 diagrams (C4 context, containers, components; sequences; states; data): [
 - **Module failure**: [diagram 3](architecture/03-admin-kernel-fault-isolation.md), [module-isolation.svg](architecture/animated/module-isolation.svg).
 - **Content to publication**: [diagrams 9 and 11](architecture/09-draft-to-publish.md), [prompt-to-published.svg](architecture/animated/prompt-to-published.svg).
 - **Login**: [diagram 13](architecture/13-login-sequence.md).
+- **Desktop client**: [diagram 14](architecture/14-desktop-client.md).
 - **Deploy and rollback**: [diagram 6](architecture/06-deploy-rollback.md).
 
 ## Specifications
@@ -170,11 +171,12 @@ All 13 diagrams (C4 context, containers, components; sequences; states; data): [
 - **AI generation:** Grok models via the xAI API
 - **AI limits (when enabled):** per-user concurrency, hourly and daily caps, and a global daily cap
 - **Tooling:** esbuild, tsx, jsdom, `node --test` on Node 24
+- **Desktop client (in development):** Swift (SwiftPM), AppKit and a `WKWebView`; macOS 13+; no third-party dependencies
 
 ## Testing
-Revision `569a37c`, run 2026-12-06: typecheck exit 0; **944 tests, 942 pass, 0 fail, 2 skipped**. Module independence: 190 cases, 190 pass. Desktop client: 46 tests, 46 pass. Coverage per control and method: [testing/](testing/README.md).
+Revision `569a37c`, run 2026-12-06: typecheck exit 0; **944 tests, 942 pass, 0 fail, 2 skipped**. Module independence: 190 cases, 190 pass. Desktop client (own revision `ebaf0e0`): 46 Node tests and 12 Swift tests, all pass; not yet exercised against a live sign-in. Coverage per control and method: [testing/](testing/README.md).
 
-**Scope of the evidence.** Code facts and test results refer to revision `569a37c` of the private repository; they are recorded results and cannot be re-run from this repository. Facts about the public site were checked on the live site on the date given. The live deployment is described only at the level of the diagrams; its configuration is not published.
+**Scope of the evidence.** Code facts and test results refer to revision `569a37c` of the private repository (the desktop client has its own revision, `ebaf0e0`); they are recorded results and cannot be re-run from this repository. Facts about the public site were checked on the live site on the date given. The live deployment is described only at the level of the diagrams; its configuration is not published.
 
 ## What's not in this repo
 The product source stays private: kernel, editor, renderers, store wrappers, session, payment and gateway code, page contract schemas, deploy scripts, configuration, and all tenant data. This repository does not include executable excerpts. Screenshots are in [demos/](demos/README.md).
@@ -190,12 +192,13 @@ The product source stays private: kernel, editor, renderers, store wrappers, ses
 8. **Exact origin allowlist** — state-changing requests need an exact origin, so other sites and preview hosts cannot write with the user's cookies. [ADR-0009](decisions/0009-exact-origin-allowlist-for-state-changing-requests.md)
 9. **Clean package, recorded rollback point** — rollback is a redeploy of a kept package, not a rebuild. [ADR-0010](decisions/0010-deploy-from-a-clean-package-with-a-recorded-rollback-point.md)
 10. **Codes, not user data, in errors and logs** — clients get short codes; audit identifiers are keyed hashes. [ADR-0011](decisions/0011-errors-and-logs-never-carry-user-data.md)
+11. **Desktop client is a web view, not an API client** — adds no origin and keeps no session on disk. [ADR-0012](decisions/0012-desktop-client-loads-the-admin-in-a-web-view-with-no-native-api-client.md)
 
 ## Repository layout
 | Path | Contents |
 |---|---|
-| [architecture/](architecture/README.md) | 13 diagrams (Mermaid source, SVG, PNG) with explanations; 4 animated SVGs |
-| [decisions/](decisions/README.md) | 11 architecture decision records |
+| [architecture/](architecture/README.md) | 14 diagrams (Mermaid source, SVG, PNG) with explanations; 4 animated SVGs |
+| [decisions/](decisions/README.md) | 12 architecture decision records |
 | [security/](security/README.md) | Isolation, IDOR, auth model, secrets, logging and PII, AI boundary |
 | [testing/](testing/README.md) | Latest run, method, coverage by control |
 | [examples/](examples/README.md) | Why executable excerpts are not published |

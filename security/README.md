@@ -10,6 +10,7 @@ Summaries of each control: what it protects, how it works, how it fails, and whi
 | [Secrets](secrets.md) | Secret leakage through code, logs, packages or defaults |
 | [Logging and PII](logging-and-pii.md) | Personal data in logs, errors or audit records |
 | [AI boundary](ai-boundary.md) | Model output or agents changing what they should not |
+| [Desktop client](../architecture/14-desktop-client.md) | A client widening the origin allowlist, or leaving a session on a shared Mac |
 
 ## Principles applied everywhere
 1. **Authority from signed state only.** Path, headers, query and body select; the signed session decides.
