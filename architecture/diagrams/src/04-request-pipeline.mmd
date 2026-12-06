@@ -1,0 +1,23 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryBorderColor":"#374151","primaryTextColor":"#111827","lineColor":"#4B5563","clusterBkg":"#FAFAFA","clusterBorder":"#9CA3AF","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FFFFFF","actorBkg":"#F3F4F6","actorBorder":"#374151","noteBkgColor":"#FFFFFF","noteBorderColor":"#9CA3AF","signalColor":"#374151","signalTextColor":"#111827"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":60,"htmlLabels":true,"wrappingWidth":260}}}%%
+sequenceDiagram
+  autonumber
+  participant C as Admin SPA
+  participant G as Request gate
+  participant E as Tenant-scoped bindings
+  participant H as Route handler
+  participant K as Revocation list (KV)
+  participant D as Store (D1 / KV / R2)
+  Note over C,D: Legend — solid arrow: call · dashed arrow: reply · numbers: execution order · notes: checks that can end the request
+  C->>G: API request with session cookie and Origin
+  Note right of G: Preflight answered first (no credentials).<br/>Model routes refused while switched off.<br/>Retired API keys: unauthenticated.<br/>CSRF: exact Origin allowlist, else forbidden.<br/>Conflicting site selectors: rejected
+  Note right of G: Lockdown gate (closed routes), then rate<br/>guard (limited, or refused if it cannot count)
+  Note right of G: A session signed for another site is dropped:<br/>the handler sees no session (401, no oracle)
+  G->>E: Wrap bindings with the selected site
+  Note right of E: KV keys prefixed per tenant · object keys under<br/>the tenant folder · SQL must bind site_id
+  E->>H: Forward request with scoped bindings
+  H->>K: Verify signature and claims, then revoked?
+  K-->>H: Not revoked — store unavailable means reject
+  Note right of H: Strict schema-checked body, size cap, unknown keys rejected
+  H->>D: Query bound to the server-side site
+  D-->>H: Row, or none (other tenants' rows also none)
+  H-->>C: JSON — errors only as short codes, 404 for foreign objects
