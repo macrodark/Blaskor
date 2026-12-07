@@ -8,6 +8,8 @@ The target: anyone who needs a website or wants to replace the one they have (in
 
 This repository documents the architecture, decisions, security controls and test evidence behind that goal. It does not contain the product source.
 
+> **Diagram review in progress.** A step-by-step audit of the architecture diagrams against the source code found statements in diagrams [04](architecture/04-request-pipeline.md), [05](architecture/05-server-boundaries.md), [06](architecture/06-deploy-rollback.md), [09](architecture/09-draft-to-publish.md) and [13](architecture/13-login-sequence.md) that do not match the code. All diagrams are being re-verified, and the affected ones will be corrected and replaced. Until then, treat the diagrams as descriptive, not as a specification.
+
 ## Table of contents
 - [The goal](#the-goal)
 - [Who it is for](#who-it-is-for)

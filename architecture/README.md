@@ -1,5 +1,7 @@
 # Architecture
 
+> **Diagram review in progress.** A step-by-step audit of the architecture diagrams against the source code found statements in diagrams [04](04-request-pipeline.md), [05](05-server-boundaries.md), [06](06-deploy-rollback.md), [09](09-draft-to-publish.md) and [13](13-login-sequence.md) that do not match the code. All diagrams are being re-verified, and the affected ones will be corrected and replaced. Until then, treat the diagrams as descriptive, not as a specification.
+
 Fourteen diagrams, each at one level of abstraction, following the C4 model (context → containers → components) plus dynamic, state, data and process views. Every diagram has a Markdown page with the facts behind it, an SVG/PNG export and its Mermaid source.
 
 | # | Diagram | View | Question it answers |
