@@ -36,7 +36,7 @@ Getting from an idea to a working website usually means several separate decisio
 ![Prompt to published page, animated](architecture/animated/prompt-to-published.svg)
 
 ## Who it is for
-- **Site owners** who want a working website and do not want to learn hosting, domains or DNS: small businesses, professionals, organizations.
+- **Site owners** who want a working website and do not want to learn hosting, domains or DNS: any business without a website, from a one-person shop to a large company.
 - **Technical reviewers** who want to see how the goal is built: tenant isolation, fault containment, a controlled AI boundary, and test evidence. That is the rest of this repository.
 
 ## Roadmap
