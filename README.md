@@ -2,7 +2,7 @@
 
 **Blaskor is built to turn one prompt into a published website that its owner can edit live, with hosting, domain, email and plan in the same service.**
 
-The target: a person who has never dealt with hosting, domains or DNS describes a business in one sentence, with no template to pick. Blaskor generates the site with its content, images and a basic cart, publishes it, and opens it in an editor where every section is labeled and matches the live page exactly. Domain, email, hosting and plan are bought in the same place.
+The target: any business without a website, from a one-person shop to a large company, describes itself in one sentence, with no template to pick and no prior experience with hosting, domains or DNS required. Blaskor generates the site with its content, images and a basic cart, publishes it, and opens it in an editor where every section is labeled and matches the live page exactly. Domain, email, hosting and plan are bought in the same place.
 
 **Status: public site live at [blaskor.com](https://www.blaskor.com); product in active development.** The public site serves a home page with a product overview and a browser game with its own sign-up (its page is still marked in progress). The product itself is not open to customers: product registration stays closed and the admin sign-in is limited to allowlisted accounts. The core loop (prompt → page draft → editor → publish) is built and tested, and stays switched off or limited to allowlisted accounts. The [roadmap](#roadmap) gives the state of every step. No customers or users are claimed.
 
