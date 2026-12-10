@@ -1,23 +1,35 @@
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryBorderColor":"#374151","primaryTextColor":"#111827","lineColor":"#4B5563","clusterBkg":"#FAFAFA","clusterBorder":"#9CA3AF","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FFFFFF","actorBkg":"#F3F4F6","actorBorder":"#374151","noteBkgColor":"#FFFFFF","noteBorderColor":"#9CA3AF","signalColor":"#374151","signalTextColor":"#111827"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":60,"htmlLabels":true,"wrappingWidth":260}}}%%
-sequenceDiagram
-  autonumber
-  participant C as Admin SPA
-  participant G as Request gate
-  participant E as Tenant-scoped bindings
-  participant H as Route handler
-  participant K as Revocation list (KV)
-  participant D as Store (D1 / KV / R2)
-  Note over C,D: Legend — solid arrow: call · dashed arrow: reply · numbers: execution order · notes: checks that can end the request
-  C->>G: API request with session cookie and Origin
-  Note right of G: Preflight answered first (no credentials).<br/>Model routes refused while switched off.<br/>Retired API keys: unauthenticated.<br/>CSRF: exact Origin allowlist, else forbidden.<br/>Conflicting site selectors: rejected
-  Note right of G: Lockdown gate (closed routes), then rate<br/>guard (limited, or refused if it cannot count)
-  Note right of G: A session signed for another site is dropped:<br/>the handler sees no session (401, no oracle)
-  G->>E: Wrap bindings with the selected site
-  Note right of E: KV keys prefixed per tenant · object keys under<br/>the tenant folder · SQL must bind site_id
-  E->>H: Forward request with scoped bindings
-  H->>K: Verify signature and claims, then revoked?
-  K-->>H: Not revoked — store unavailable means reject
-  Note right of H: Strict schema-checked body, size cap, unknown keys rejected
-  H->>D: Query bound to the server-side site
-  D-->>H: Row, or none (other tenants' rows also none)
-  H-->>C: JSON — errors only as short codes, 404 for foreign objects
+flowchart TB
+  c["<b>1. Admin SPA</b><br/>API request with session cookie and Origin"]
+  g1["<b>2. Request gate: first checks</b><br/>Preflight answered first (no credentials).<br/>Model routes refused while switched off.<br/>Retired API keys: unauthenticated.<br/>CSRF: exact Origin allowlist, else forbidden.<br/>Conflicting site selectors: rejected"]
+  g2["<b>3. Lockdown gate, then rate guard</b><br/>closed routes refused;<br/>too many requests: limited"]
+  g3["<b>4. Site binding</b><br/>A session signed for another site is dropped:<br/>the handler sees no session (401, no oracle)"]
+  e["<b>5. Tenant-scoped bindings</b><br/>KV keys prefixed per tenant · object keys<br/>under the tenant folder · SQL must bind site_id"]
+  h["<b>6. Route handler</b><br/>verifies signature and claims,<br/>then asks the revocation list"]
+  k[("<b>Revocation list (KV)</b><br/>store unavailable means reject")]
+  b["<b>7. Body</b><br/>schema-checked, size cap"]
+  d[("<b>Store (D1 / KV / R2)</b><br/>query bound to the server-side site;<br/>other tenants' rows: none")]
+  r["<b>8. JSON response</b><br/>404 for foreign objects"]
+  c --> g1
+  g1 -->|"passes"| g2
+  g2 -->|"passes"| g3
+  g3 -->|"wraps bindings"| e
+  e -->|"forwards"| h
+  h <-->|"revoked?"| k
+  h -->|"parses"| b
+  b -->|"queries"| d
+  d -->|"row, or none"| r
+  r ~~~ legend
+  subgraph legend["Legend"]
+    direction TB
+    k1["Step, numbered in execution order"]:::sys
+    k2[("Data store")]:::store
+    k3["each step can end the request"]:::key
+  end
+  classDef sys fill:#F3F4F6,stroke:#374151,stroke-width:1.5px,color:#111827;
+  classDef ext fill:#FFFFFF,stroke:#6B7280,stroke-width:1.5px,stroke-dasharray:5 4,color:#111827;
+  classDef store fill:#E6EDF5,stroke:#1E3A5F,stroke-width:1.5px,color:#111827;
+  classDef fail fill:#FDF2F2,stroke:#B91C1C,stroke-width:2px,stroke-dasharray:5 4,color:#111827;
+  classDef person fill:#FFFFFF,stroke:#111827,stroke-width:1.5px,color:#111827;
+  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:14px;
+  class c,g1,g2,g3,e,h,b,r sys; class k,d store;

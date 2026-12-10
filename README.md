@@ -8,8 +8,6 @@ The target: anyone who needs a website or wants to replace the one they have (in
 
 This repository documents the architecture, decisions, security controls and test evidence behind that goal. It does not contain the product source.
 
-> **Diagram review in progress.** A step-by-step audit of the architecture diagrams against the source code found statements in diagrams [04](architecture/04-request-pipeline.md), [05](architecture/05-server-boundaries.md), [06](architecture/06-deploy-rollback.md), [09](architecture/09-draft-to-publish.md) and [13](architecture/13-login-sequence.md) that do not match the code. All diagrams are being re-verified, and the affected ones will be corrected and replaced. Until then, treat the diagrams as descriptive, not as a specification.
-
 ## Table of contents
 - [The goal](#the-goal)
 - [Who it is for](#who-it-is-for)
@@ -93,7 +91,7 @@ Dark green: live. Green: built. Blue: built, off. Yellow: partial. Gray, dashed:
 | Complete site | Whole site from one prompt | Partial | One page per prompt today |
 | Complete site | Basic cart built by the AI | Partial | Cart section and shop data model exist; the generator does not add it yet; shop API off |
 | Complete site | Editor identical to the live page | Partial | Two renderers kept to shared rules; full-page parity test pending |
-| Complete site | Generated images | In development | Plan tiers already define image quotas |
+| Complete site | Generated images | In development | No image-generation call in the code yet |
 | One service | Domain purchase | In development | An order hook lets a domain checkout add services to the same order |
 | One service | Domain-to-hosting connection | In development | Sites are served at a public path per site today |
 | Launch | Open registration, checkout and generation | In development | Each is behind its own switch |
@@ -113,8 +111,8 @@ A site owner edits pages, media and settings in a browser admin; visitors read s
 
 Three properties drive the design:
 1. **Isolation.** Tenant authority comes only from a signed session claim; every store is wrapped per request so unscoped access throws ([isolation](security/multi-tenant-isolation.md)).
-2. **Containment.** The admin is a kernel plus 38 installable modules; a module that fails is hidden and the rest keep running (190 of 190 failure cases pass).
-3. **Controlled automation.** Agents and the page generator write drafts only, inside an explicit capability policy; a person publishes through a gate tied to the exact content ([AI boundary](security/ai-boundary.md)).
+2. **Containment.** The admin is a kernel plus 38 installable modules; a module that fails is switched off and listed as failed, and the rest keep running (190 of 190 failure cases pass).
+3. **Controlled automation.** Non-human actors work inside an explicit capability policy; the page generator saves drafts, and publishing passes its own checks ([AI boundary](security/ai-boundary.md)).
 
 ## System architecture
 Every API request passes the same ordered gate. Simplified to eight stages below; the full eleven-step table (adds CORS preflight, retired keys and response headers) is in [diagram 4](architecture/04-request-pipeline.md).
@@ -149,7 +147,7 @@ All 14 diagrams (C4 context, containers, components; sequences; states; data; de
 | Shop | Tenant-keyed shop records, integer money, idempotent order creation; dark until flagged on | [12](architecture/12-shop-data-model.md) |
 | Hosted email | Mailboxes, aliases and mail-domain DNS; simulated by default; no copy of that data in KV, D1 or R2 | [10](architecture/10-target-flow-status.md) |
 | Billing | Embedded checkout (closed today); grants only from signature-verified webhooks matched against a server price table | [01](architecture/01-system-context.md) |
-| Audit | Append-only; identifiers stored as a keyed hash, never in the clear | [logging](security/logging-and-pii.md) |
+| Audit | Append-only records written by server code | [logging](security/logging-and-pii.md) |
 | Desktop client (in development) | macOS app that loads the admin from the same origin in a web view; no native API client; session in memory only | [14](architecture/14-desktop-client.md) |
 
 ## How it works
@@ -165,12 +163,12 @@ All 14 diagrams (C4 context, containers, components; sequences; states; data; de
 - **Runtime:** Cloudflare Pages Functions (`workerd`)
 - **Stores:** D1 (shop, assistant, stats, game), Workers KV, R2 optional
 - **Language:** TypeScript in strict mode, two projects (server, browser)
-- **Validation:** Zod at every request boundary; unknown keys rejected; body size capped
-- **Admin:** kernel plus installable modules (38 registered, 12 enabled); a protected spine that agents may not modify
+- **Validation:** Zod schemas on request bodies; body size capped
+- **Admin:** kernel plus installable modules (38 registered, 12 enabled); a protected spine where agents are denied write and install
 - **Sessions:** signed tokens, unique id per token, revocation store, host-only cookies (`HttpOnly; Secure; SameSite=Strict`)
 - **Passwords:** stored only as a slow hash; missing configuration refuses the request
 - **Login limits:** per IP and per account; a counter-write failure refuses login instead of opening a guessing window
-- **AI generation:** Grok models via the xAI API
+- **AI generation:** a hosted model provider API (switched off in code)
 - **AI limits (when enabled):** per-user concurrency, hourly and daily caps, and a global daily cap
 - **Tooling:** esbuild, tsx, jsdom, `node --test` on Node 24
 - **Desktop client (in development):** Swift (SwiftPM), AppKit and a `WKWebView`; macOS 13+; no third-party dependencies
@@ -186,14 +184,14 @@ The product source stays private: kernel, editor, renderers, store wrappers, ses
 ## Key design decisions
 1. **Edge runtime, one origin** — static files and API on one origin keep CSRF to one allowlist and cookies host-only. [ADR-0002](decisions/0002-edge-runtime-on-cloudflare-pages-functions.md)
 2. **Zod as the source of truth** — one schema gives the runtime check and the static type at every boundary. [ADR-0003](decisions/0003-typescript-strict-and-zod-as-the-source-of-truth-at-every-boundary.md)
-3. **Kernel with isolated modules** — a module failure is a hidden menu item, not a broken admin. [ADR-0004](decisions/0004-kernel-with-isolated-installable-modules.md)
+3. **Kernel with isolated modules** — a module failure removes its menu link and is listed as failed, not a broken admin. [ADR-0004](decisions/0004-kernel-with-isolated-installable-modules.md)
 4. **Authority from the signed session** — request values select, the signed claim decides. [ADR-0005](decisions/0005-tenant-authority-comes-from-the-signed-session-never-from-the-request.md)
 5. **Fail closed** — missing secret, store or audit write means refusal. [ADR-0006](decisions/0006-fail-closed-when-a-dependency-or-secret-is-missing.md)
 6. **404 for foreign objects** — no existence oracle. [ADR-0007](decisions/0007-objects-of-other-tenants-or-users-answer-404.md)
-7. **One model gateway with a compile-time switch** — re-enabling AI needs a reviewed code change. [ADR-0008](decisions/0008-single-gateway-for-the-model-provider-with-a-compile-time-kill-switch.md)
+7. **Model provider access behind a compile-time switch** — re-enabling AI needs a reviewed code change. [ADR-0008](decisions/0008-model-provider-access-with-a-compile-time-kill-switch.md)
 8. **Exact origin allowlist** — state-changing requests need an exact origin, so other sites and preview hosts cannot write with the user's cookies. [ADR-0009](decisions/0009-exact-origin-allowlist-for-state-changing-requests.md)
 9. **Clean package, recorded rollback point** — rollback is a redeploy of a kept package, not a rebuild. [ADR-0010](decisions/0010-deploy-from-a-clean-package-with-a-recorded-rollback-point.md)
-10. **Codes, not user data, in errors and logs** — clients get short codes; audit identifiers are keyed hashes. [ADR-0011](decisions/0011-errors-and-logs-never-carry-user-data.md)
+10. **Short error codes for clients** — known errors are mapped to short codes. [ADR-0011](decisions/0011-errors-and-logs-never-carry-user-data.md)
 11. **Desktop client is a web view, not an API client** — adds no origin and keeps no session on disk. [ADR-0012](decisions/0012-desktop-client-loads-the-admin-in-a-web-view-with-no-native-api-client.md)
 
 ## Repository layout

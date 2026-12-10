@@ -16,7 +16,7 @@ Where secrets live, how code reads them, and what happens when one is missing.
 | Model provider key | Unused while the compile-time switch is off |
 
 ## Derived values
-API keys are shown once at creation and stored as SHA-256 hashes. Audit identifiers are a keyed hash, never the raw value. Customer and directory passwords are stored as hashes only.
+API keys are shown once at creation and stored as SHA-256 hashes. Customer and directory passwords are stored as hashes only.
 
 ## Repository scan
 Before publication this repository was scanned for keys, tokens, emails, IP addresses, hashes, tenant identifiers and internal paths across all files, including SVG and PNG metadata.

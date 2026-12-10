@@ -1,4 +1,4 @@
-# ADR-0008: Single gateway for the model provider, with a compile-time kill switch
+# ADR-0008: Model provider access, with a compile-time kill switch
 
 **Status:** Accepted
 

@@ -1,17 +1,17 @@
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryBorderColor":"#374151","primaryTextColor":"#111827","lineColor":"#4B5563","clusterBkg":"#FAFAFA","clusterBorder":"#9CA3AF","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FFFFFF","actorBkg":"#F3F4F6","actorBorder":"#374151","noteBkgColor":"#FFFFFF","noteBorderColor":"#9CA3AF","signalColor":"#374151","signalTextColor":"#111827"},"flowchart":{"curve":"basis","nodeSpacing":40,"rankSpacing":60,"htmlLabels":true,"wrappingWidth":260}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"14px","primaryColor":"#F3F4F6","primaryBorderColor":"#374151","primaryTextColor":"#111827","lineColor":"#4B5563","clusterBkg":"#FAFAFA","clusterBorder":"#9CA3AF","edgeLabelBackground":"#FFFFFF","tertiaryColor":"#FFFFFF","actorBkg":"#F3F4F6","actorBorder":"#374151","noteBkgColor":"#FFFFFF","noteBorderColor":"#9CA3AF","signalColor":"#374151","signalTextColor":"#111827"},"flowchart":{"curve":"basis","nodeSpacing":25,"rankSpacing":60,"htmlLabels":true,"wrappingWidth":260}}}%%
 flowchart TB
-  u["<b>Site owner</b><br/>[Person]<br/>No hosting or DNS knowledge assumed"]:::person
-  s1["<b>1. Account and site</b><br/>Tenant provisioning<br/>built, registration closed"]
-  s2["<b>2. Buy a domain</b><br/>registrar purchase flow<br/>not in the codebase"]
-  s3["<b>3. Email service</b><br/>mailboxes, aliases, mail DNS<br/>built, switched off"]
-  s4["<b>4. Connect domain to hosting</b><br/>custom hostname for the site<br/>not in the codebase"]
-  s5["<b>5. Choose a plan and pay</b><br/>embedded checkout, signed webhooks<br/>built, checkout closed"]
-  s6["<b>6. One prompt to a page</b><br/>model gateway, schema-checked draft<br/>built, switched off; one page per prompt"]
-  s7["<b>7. Generated images</b><br/>image quotas defined in plans;<br/>no image-generation call in code"]
-  s8["<b>8. Basic cart</b><br/>cart section and shop API exist<br/>added by hand; shop API off"]
-  s9["<b>9. Publish</b><br/>revision check and publish gate<br/>built; tenant publishing needs a plan"]
-  s10["<b>10. Live editing, labeled sections</b><br/>section catalog with field labels<br/>built; tenant editor allowlist-only"]
-  s11["<b>11. Editor matches live site</b><br/>two renderers kept to shared rules<br/>partial; no full parity test"]
+  u["<b>Site owner</b><br/>[Person]<br/>No hosting or DNS<br/>knowledge assumed"]:::person
+  s1["<b>1. Account and site</b><br/>Tenant provisioning<br/>built, registration<br/>closed"]
+  s2["<b>2. Buy a domain</b><br/>registrar purchase<br/>flow; not in the<br/>codebase"]
+  s3["<b>3. Email service</b><br/>mailboxes, aliases,<br/>mail DNS; built,<br/>switched off"]
+  s4["<b>4. Connect domain to hosting</b><br/>custom hostname for<br/>the site; not in<br/>the codebase"]
+  s5["<b>5. Choose a plan and pay</b><br/>embedded checkout,<br/>signed webhooks;<br/>built, checkout closed"]
+  s6["<b>6. One prompt to a page</b><br/>model gateway,<br/>schema-checked draft;<br/>built, switched off;<br/>one page per prompt"]
+  s7["<b>7. Generated images</b><br/>no image-generation call<br/>in code"]
+  s8["<b>8. Basic cart</b><br/>cart section and shop<br/>API exist; added by hand;<br/>shop API off"]
+  s9["<b>9. Publish</b><br/>revision check and<br/>publish gate built; tenant<br/>publishing needs a plan"]
+  s10["<b>10. Live editing, labeled sections</b><br/>section catalog with<br/>field labels built; tenant<br/>editor allowlist-only"]
+  s11["<b>11. Editor matches live site</b><br/>two renderers kept to<br/>shared rules; partial;<br/>no full parity test"]
   u -->|"signs up"| s1
   s1 -->|"optional"| s2
   s2 -->|"optional add-on, same order"| s3
@@ -37,5 +37,5 @@ flowchart TB
   classDef partial fill:#FEF7E6,stroke:#B45309,stroke-width:1.5px,color:#111827;
   classDef fail fill:#FDF2F2,stroke:#B91C1C,stroke-width:2px,stroke-dasharray:5 4,color:#111827;
   classDef person fill:#FFFFFF,stroke:#111827,stroke-width:1.5px,color:#111827;
-  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:12px;
+  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:14px;
   class s1,s5,s6,s3 ext; class s9,s10 sys; class s8,s11 partial; class s2,s4,s7 fail;

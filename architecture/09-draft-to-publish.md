@@ -1,6 +1,6 @@
 # Flow — from draft to published page
 
-Three sources can create a draft; only a person can publish it, and publishing passes a gate tied to the exact content being published.
+Three sources can create a draft; publishing is a separate action with its own checks.
 
 ![Flow — from draft to published page](diagrams/09-draft-to-publish.svg)
 
@@ -27,7 +27,7 @@ flowchart TB
   save["<b>Save as draft</b><br/>[Server]<br/>Graph validation, HTML allowlist,<br/>revision check (409 if stale)"]
   cd["<b>Create draft</b><br/>[Server]<br/>409 if the page is live or the<br/>draft belongs to another author"]
   store[("<b>Draft page</b><br/>[Key-value, per tenant]<br/>revision + mutation log entry")]
-  pub["<b>Publish</b><br/>[Human, page-write role]<br/>Same revision required"]
+  pub["<b>Publish</b><br/>[page-write role]<br/>Publish action on the stored page"]
   gatep["<b>Publish gate</b><br/>[Server]<br/>Platform site: QA approval for this exact revision and content hash<br/>Tenant site: active plan that allows publishing"]
   no["<b>Refused</b><br/>409 approval missing or content changed<br/>403 plan required"]
   live[("<b>Published page</b><br/>read API + server-rendered<br/>public path per site")]
@@ -54,7 +54,7 @@ flowchart TB
   classDef store fill:#E6EDF5,stroke:#1E3A5F,stroke-width:1.5px,color:#111827;
   classDef fail fill:#FDF2F2,stroke:#B91C1C,stroke-width:2px,stroke-dasharray:5 4,color:#111827;
   classDef person fill:#FFFFFF,stroke:#111827,stroke-width:1.5px,color:#111827;
-  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:12px;
+  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:14px;
   class save,cd,pub,gatep sys; class store,live store; class no fail;
 ```
 

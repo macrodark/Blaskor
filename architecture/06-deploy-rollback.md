@@ -11,7 +11,7 @@ How a change reaches production and how it is undone. Rollback is a redeploy of 
 2. Record the current production deployment as the rollback point.
 3. Build a clean package; a precheck refuses tests, scripts, docs and configs in it, and a missing session store binding (20 tests).
 4. Deploy with an absolute working directory; the output must confirm that server functions were uploaded, else the deploy is treated as failed.
-5. Live checks after deploy (wrong password, no session and forged cookie each answer 401; logout clears the cookie); on failure, redeploy the known-good package or use the platform rollback to the recorded deploy.
+5. Live checks after deploy (wrong password, no session and forged cookie each answer 401; logout clears the cookie).
 6. Database migrations are additive only (`CREATE … IF NOT EXISTS`), so a code rollback never needs a data rollback.
 
 ## Why rule 4
@@ -28,7 +28,7 @@ flowchart TD
   e -->|"clean"| g["<b>Deploy</b> [deploy CLI, absolute working dir]<br/>output must list the Functions bundle"]
   g -->|"deployed"| h{"<b>Live checks</b><br/>wrong password 401, no session 401,<br/>forged cookie 401, logout clears the cookie"}
   h -->|"pass"| i["<b>Record</b><br/>result of the deploy is logged"]
-  h -->|"fail"| r["<b>Roll back</b><br/>redeploy the known-good package<br/>or platform rollback to the recorded deploy"]
+  g -->|"Functions bundle missing"| r["<b>Roll back</b><br/>redeploy the known-good package<br/>or platform rollback to the recorded deploy"]
   r -->|"re-run checks"| h
   i ~~~ legend
   subgraph legend["Legend"]
@@ -42,7 +42,7 @@ flowchart TD
   classDef store fill:#E6EDF5,stroke:#1E3A5F,stroke-width:1.5px,color:#111827;
   classDef fail fill:#FDF2F2,stroke:#B91C1C,stroke-width:2px,stroke-dasharray:5 4,color:#111827;
   classDef person fill:#FFFFFF,stroke:#111827,stroke-width:1.5px,color:#111827;
-  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:12px;
+  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:14px;
   class a,b,e,f,g,i,h sys; class r fail;
 ```
 

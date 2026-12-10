@@ -1,6 +1,6 @@
 # Components — admin kernel and fault isolation
 
-The admin is a small kernel plus installable modules. If one module breaks, it is switched off and hidden; the rest of the admin keeps working.
+The admin is a small kernel plus installable modules. If one module breaks, it is switched off and listed as failed; the rest of the admin keeps working.
 
 ![Components — admin kernel and fault isolation](diagrams/03-admin-kernel-fault-isolation.svg)
 
@@ -8,8 +8,8 @@ The admin is a small kernel plus installable modules. If one module breaks, it i
 
 ## Mechanism
 1. The kernel reads the module manifest (38 modules, 12 enabled).
-2. Each module follows one standard lifecycle (register, boot, mount, unmount, destroy); the kernel calls every step through a sandbox that returns a fallback value on error.
-3. An exception or a missing script marks the module failed in the registry; navigation hides it.
+2. Each module follows one standard lifecycle (register, boot, mount, unmount, destroy); the kernel calls the lifecycle steps through a sandbox that returns a fallback value on error.
+3. An exception or a missing script marks the module failed in the registry; its menu link is removed and the sidebar lists it as failed.
 4. Modules communicate only through the event bus; each listener runs isolated, so a throwing listener does not stop delivery to others.
 5. The spine (page editor, cart, kernel, authentication) is protected: extensions go through the control API, not by rewriting spine modules ([ADR-0004](../decisions/0004-kernel-with-isolated-installable-modules.md)).
 
@@ -27,11 +27,12 @@ flowchart TB
   subgraph core["Kernel — protected spine"]
     direction LR
     ker["<b>Kernel</b><br/>[Component]<br/>Boots modules from manifest"]
-    sbx["<b>Sandbox</b><br/>[Component]<br/>every call guarded, fallback on error"]
+    sbx["<b>Sandbox</b><br/>[Component]<br/>every lifecycle call guarded,<br/>fallback on error"]
     reg["<b>Registry</b><br/>[Component]<br/>Loaded and failed lists"]
   end
-  subgraph mods["Installable modules"]
+  subgraph mods[" "]
     direction LR
+    modsT["<b>Installable modules</b>"]:::ttl
     ma["<b>Page editor module</b><br/>[Component]<br/>boots normally"]
     mb["<b>Module B</b><br/>[Component]<br/>throws during boot"]
     mc["<b>Media module</b><br/>[Component]<br/>boots normally"]
@@ -40,16 +41,16 @@ flowchart TB
   man -->|"read at boot"| ker
   ker -->|"boots every module through"| sbx
   sbx -->|"register, boot, mount"| ma
-  sbx -->|"register, boot, mount"| mb
+  sbx -->|"register, boot"| mb
   sbx -->|"register, boot, mount"| mc
   mb -.->|"error caught, module marked failed"| reg
-  ma -.->|"publish / subscribe"| bus
-  mc -.->|"publish / subscribe"| bus
+  ma -.->|"publishes events"| bus
+  mc -.->|"publishes events"| bus
   bus ~~~ legend
   subgraph legend["Legend"]
     direction LR
     k1["Component"]:::sys
-    k2["Failed, contained:<br/>hidden from navigation,<br/>others keep running"]:::fail
+    k2["Failed, contained:<br/>menu link removed, listed<br/>as failed; others keep running"]:::fail
     k3[("Data store")]:::store
     k4["dashed arrow = event or error path"]:::key
   end
@@ -58,7 +59,8 @@ flowchart TB
   classDef store fill:#E6EDF5,stroke:#1E3A5F,stroke-width:1.5px,color:#111827;
   classDef fail fill:#FDF2F2,stroke:#B91C1C,stroke-width:2px,stroke-dasharray:5 4,color:#111827;
   classDef person fill:#FFFFFF,stroke:#111827,stroke-width:1.5px,color:#111827;
-  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:12px;
+  classDef ttl fill:#FAFAFA,stroke:#FAFAFA,color:#111827,font-size:14px;
+  classDef key fill:#FFFFFF,stroke:#FFFFFF,color:#374151,font-size:14px;
   class ker,sbx,reg,bus,ma,mc sys; class mb fail; class man store;
 ```
 
